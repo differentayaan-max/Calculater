@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>iPhone Scientific Calculator</title>
+
+<style>
+body{
+  margin:0;
+  background:black;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+.calculator{width:340px}
+.display{
+  color:white;
+  font-size:46px;
+  text-align:right;
+  padding:30px 15px;
+  overflow-x:auto;
+}
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+button{
+  height:65px;
+  border-radius:50%;
+  border:none;
+  font-size:22px;
+  background:#333;
+  color:white;
+}
+button:active{opacity:.7}
+.orange{background:#ff9f0a}
+.gray{background:#a5a5a5;color:black}
+.zero{grid-column:span 2;border-radius:35px}
+.small{font-size:18px}
+</style>
+</head>
+
+<body>
+<div class="calculator">
+  <div class="display" id="display">0</div>
+
+  <div class="buttons">
+    <button class="gray small" onclick="clearAll()">AC</button>
+    <button class="gray small" onclick="toggleSign()">±</button>
+    <button class="gray small" onclick="backspace()">⌫</button>
+    <button class="orange" onclick="append('*','×')">×</button>
+
+    <button class="small" onclick="applyFunc('sin')">sin</button>
+    <button class="small" onclick="applyFunc('cos')">cos</button>
+    <button class="small" onclick="applyFunc('tan')">tan</button>
+    <button class="orange" onclick="append('/')">÷</button>
+
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button class="orange" onclick="append('-')">−</button>
+
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button class="orange" onclick="append('+')">+</button>
+
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+    <button class="orange" onclick="calculate()">=</button>
+
+    <button class="zero" onclick="append('0')">0</button>
+    <button onclick="append('.')">.</button>
+    <button onclick="insertPi()">π</button>
+  </div>
+</div>
+
+<script>
+let display=document.getElementById("display");
+let expr="";
+
+function append(v,shown=v){
+  if(display.innerText==="0") display.innerText=shown;
+  else display.innerText+=shown;
+  expr+=v;
+  preview();
+}
+
+function preview(){
+  try{
+    let r=Function("return "+expr)();
+    if(!isNaN(r)) display.innerText=r;
+  }catch{}
+}
+
+function calculate(){
+  try{
+    let r=Function("return "+expr)();
+    display.innerText=r;
+    expr=r.toString();
+  }catch{
+    display.innerText="Error";
+    expr="";
+  }
+}
+
+function clearAll(){
+  display.innerText="0";
+  expr="";
+}
+
+function backspace(){
+  expr=expr.slice(0,-1);
+  display.innerText=expr||"0";
+}
+
+function toggleSign(){
+  let m=expr.match(/[-]?\d+(\.\d+)?$/);
+  if(!m) return;
+  let n=(-parseFloat(m[0])).toString();
+  expr=expr.slice(0,m.index)+n;
+  display.innerText=expr;
+}
+
+function degToRad(d){return d*Math.PI/180;}
+
+function applyFunc(fn){
+  let m=expr.match(/[-]?\d+(\.\d+)?$/);
+  if(!m) return;
+  let v=parseFloat(m[0]);
+  let r=0;
+  if(fn==="sin") r=Math.sin(degToRad(v));
+  if(fn==="cos") r=Math.cos(degToRad(v));
+  if(fn==="tan") r=Math.tan(degToRad(v));
+  expr=expr.slice(0,m.index)+r;
+  display.innerText=expr;
+}
+
+function insertPi(){
+  expr+=Math.PI;
+  display.innerText=expr;
+}
+</script>
+</body>
+</html>
